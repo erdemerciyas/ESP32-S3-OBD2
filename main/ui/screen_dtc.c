@@ -2,6 +2,7 @@
 #include "theme.h"
 #include "obd_dtc.h"
 #include "dtc_db.h"
+#include "i18n.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -172,17 +173,17 @@ static lv_color_t code_color(const ui_theme_t *t, dtc_sev_t sev, uint8_t kind)
 
 static const char *kind_text(uint8_t kind)
 {
-    if ((kind & DTC_KIND_STORED) && (kind & DTC_KIND_PENDING)) return "KAYITLI+";
-    if (kind & DTC_KIND_STORED) return "KAYITLI";
-    return "BEKLEYEN";
+    if ((kind & DTC_KIND_STORED) && (kind & DTC_KIND_PENDING)) return T(I18N_DTC_STORED_PLUS);
+    if (kind & DTC_KIND_STORED) return T(I18N_DTC_STORED);
+    return T(I18N_DTC_PENDING);
 }
 
 static const char *sev_text(dtc_sev_t sev)
 {
     switch (sev) {
-    case DTC_SEV_CRIT: return "KRİTİK";
-    case DTC_SEV_INFO: return "BİLGİ";
-    default:           return "UYARI";
+    case DTC_SEV_CRIT: return T(I18N_DTC_CRIT);
+    case DTC_SEV_INFO: return T(I18N_DTC_INFO);
+    default:           return T(I18N_DTC_WARN);
     }
 }
 
@@ -404,28 +405,28 @@ static void refresh_core(const ui_theme_t *t)
     case DTC_ST_CLEARING:
         snprintf(num, sizeof(num), "%%%u", s_rep.progress);
         font = t->font_lg;
-        cap = s_rep.status == DTC_ST_SCANNING ? "TARAMA" : "SİLME";
+        cap = s_rep.status == DTC_ST_SCANNING ? T(I18N_DTC_SCANNING) : T(I18N_DTC_DELETING);
         break;
     case DTC_ST_IDLE:
         snprintf(num, sizeof(num), "--");
-        cap = "HAZIR";
+        cap = T(I18N_DTC_READY);
         break;
     case DTC_ST_ERROR:
         snprintf(num, sizeof(num), "!");
-        cap = "YANIT YOK";
+        cap = T(I18N_DTC_NO_RESPONSE);
         break;
     case DTC_ST_CLEARED:
         snprintf(num, sizeof(num), "0");
-        cap = "SİLİNDİ";
+        cap = T(I18N_DTC_CLEARED);
         break;
     default:
         snprintf(num, sizeof(num), "%u", s_rep.count);
         if (s_rep.status == DTC_ST_CLEAR_FAIL) {
-            cap = "HATA";
+            cap = T(I18N_DTC_ERROR);
         } else if (s_rep.count == 0) {
-            cap = (s_rep.monitor_valid && s_rep.mil_on) ? "MIL AÇIK" : "TEMİZ";
+            cap = (s_rep.monitor_valid && s_rep.mil_on) ? T(I18N_DTC_MIL_ON) : T(I18N_DTC_CLEAN);
         } else {
-            cap = "ARIZA";
+            cap = T(I18N_DTC_FAULT);
         }
         break;
     }
@@ -444,38 +445,38 @@ static void refresh_status(bool connected)
 
     switch (s_rep.status) {
     case DTC_ST_SCANNING:
-        snprintf(buf, sizeof(buf), "ECU taranıyor, lütfen bekleyin");
+        snprintf(buf, sizeof(buf), "%s", T(I18N_DTC_ECU_SCANNING));
         break;
     case DTC_ST_CLEARING:
-        snprintf(buf, sizeof(buf), "Kodlar siliniyor...");
+        snprintf(buf, sizeof(buf), "%s", T(I18N_DTC_DELETING_FMT));
         break;
     case DTC_ST_ERROR:
-        snprintf(buf, sizeof(buf), "ECU yanıt vermedi - tekrar dene");
+        snprintf(buf, sizeof(buf), "%s", T(I18N_DTC_NO_RESPONSE_FMT));
         break;
     case DTC_ST_CLEAR_FAIL:
-        snprintf(buf, sizeof(buf), "Silinemedi: kontak açık, motor kapalı olmalı");
+        snprintf(buf, sizeof(buf), "%s", T(I18N_DTC_CANNOT_CLEAR));
         break;
     case DTC_ST_IDLE:
-        snprintf(buf, sizeof(buf), connected ? "Taramak için TARA'ya dokun"
-                                             : "Adaptör bağlı değil");
+        snprintf(buf, sizeof(buf), "%s", connected ? T(I18N_DTC_TAP_SCAN)
+                                                   : T(I18N_DTC_NO_ADAPTER));
         break;
     default:
         if (s_rep.from_flash || !s_rep.monitor_valid) {
-            n = snprintf(buf, sizeof(buf), "Kayıttan  •  Tarama #%u", s_rep.scan_no);
+            n = snprintf(buf, sizeof(buf), T(I18N_DTC_HIST_FMT), s_rep.scan_no);
             if (!connected) {
-                snprintf(buf + n, sizeof(buf) - n, "  •  Bağlantı yok");
+                snprintf(buf + n, sizeof(buf) - n, "  •  %s", T(I18N_DTC_NOT_CONNECTED));
             }
             break;
         }
-        n = snprintf(buf, sizeof(buf), "MIL %s", s_rep.mil_on ? "AÇIK" : "KAPALI");
+        n = snprintf(buf, sizeof(buf), T(I18N_DTC_MIL_STATUS), s_rep.mil_on ? T(I18N_ON) : T(I18N_OFF));
         if (s_rep.ready_total) {
-            n += snprintf(buf + n, sizeof(buf) - n, "  •  Hazırlık %u/%u",
+            n += snprintf(buf + n, sizeof(buf) - n, T(I18N_DTC_READY_FMT),
                           s_rep.ready_ok, s_rep.ready_total);
         }
         if (s_rep.km_mil > 0) {
-            snprintf(buf + n, sizeof(buf) - n, "  •  MIL ile %ld km", (long)s_rep.km_mil);
+            snprintf(buf + n, sizeof(buf) - n, T(I18N_DTC_KM_MIL_FMT), (long)s_rep.km_mil);
         } else if (s_rep.km_clear >= 0) {
-            snprintf(buf + n, sizeof(buf) - n, "  •  Silmeden beri %ld km",
+            snprintf(buf + n, sizeof(buf) - n, T(I18N_DTC_KM_CLEAR_FMT),
                      (long)s_rep.km_clear);
         }
         break;
@@ -513,19 +514,19 @@ static void refresh(bool connected)
 static void fmt_ff(char *buf, size_t len)
 {
     const dtc_freeze_t *ff = &s_rep.ff;
-    int n = snprintf(buf, len, "DONMUŞ VERİ (arıza anı)\n");
-    if (!isnan(ff->rpm))   n += snprintf(buf + n, len - n, "Devir %.0f rpm   ", ff->rpm);
-    if (!isnan(ff->speed)) n += snprintf(buf + n, len - n, "Hız %.0f %s",
+    int n = snprintf(buf, len, "%s", T(I18N_DTC_FROZEN_HDR));
+    if (!isnan(ff->rpm))   n += snprintf(buf + n, len - n, T(I18N_DTC_FROZEN_RPM), ff->rpm);
+    if (!isnan(ff->speed)) n += snprintf(buf + n, len - n, T(I18N_DTC_FROZEN_SPEED),
                                          vehicle_data_convert_speed(ff->speed, s_metric),
                                          vehicle_data_speed_unit(s_metric));
     n += snprintf(buf + n, len - n, "\n");
-    if (!isnan(ff->coolant)) n += snprintf(buf + n, len - n, "Su %.0f%s   ",
+    if (!isnan(ff->coolant)) n += snprintf(buf + n, len - n, T(I18N_DTC_FROZEN_COOLANT),
                                            vehicle_data_convert_temp(ff->coolant, s_metric),
                                            vehicle_data_temp_unit(s_metric));
-    if (!isnan(ff->load))  n += snprintf(buf + n, len - n, "Yük %%%.0f   ", ff->load);
-    if (!isnan(ff->map))   n += snprintf(buf + n, len - n, "MAP %.0f kPa", ff->map);
+    if (!isnan(ff->load))  n += snprintf(buf + n, len - n, T(I18N_DTC_FROZEN_LOAD), ff->load);
+    if (!isnan(ff->map))   n += snprintf(buf + n, len - n, T(I18N_DTC_FROZEN_MAP), ff->map);
     if (!isnan(ff->stft) || !isnan(ff->ltft)) {
-        snprintf(buf + n, len - n, "\nYakıt düzeltme K %+.0f%%  U %+.0f%%",
+        snprintf(buf + n, len - n, T(I18N_DTC_FROZEN_FT),
                  isnan(ff->stft) ? 0.0f : ff->stft, isnan(ff->ltft) ? 0.0f : ff->ltft);
     }
 }
@@ -548,16 +549,18 @@ static void show_detail(int idx)
     lv_obj_set_style_border_color(s_det_ring, col, 0);
 
     char meta[64];
-    snprintf(meta, sizeof(meta), "%s  •  %s  •  %s%s", info.system, kind_text(e->kind),
-             sev_text(info.sev), info.oem ? "  •  GM/Daewoo" : "");
+    snprintf(meta, sizeof(meta), T(I18N_DTC_DETAIL_FMT), info.system, kind_text(e->kind),
+             sev_text(info.sev), info.oem ? T(I18N_DTC_DETAIL_OEM) : "");
     lv_label_set_text(s_det_meta, meta);
     lv_label_set_text(s_det_desc, info.desc);
 
     char hint[96];
     if (info.hint) {
-        snprintf(hint, sizeof(hint), "Olası neden: %s", info.hint);
+        char pbuf[96];
+        snprintf(pbuf, sizeof(pbuf), T(I18N_DTC_POSSIBLE_CAUSE), info.hint);
+        snprintf(hint, sizeof(hint), "%s", pbuf);
     } else {
-        snprintf(hint, sizeof(hint), "%s", info.known ? "" : "Kod tabloda yok: grup açıklaması");
+        snprintf(hint, sizeof(hint), "%s", info.known ? "" : T(I18N_DTC_GROUP_FALLBACK));
     }
     lv_label_set_text(s_det_hint, hint);
 
@@ -573,7 +576,7 @@ static void show_detail(int idx)
     }
     for (int i = 0; i < h.count; i++) {
         if (h.items[i].code == e->code) {
-            snprintf(ff + n, sizeof(ff) - n, "Kayıt: %u taramada görüldü, ilk #%u",
+            snprintf(ff + n, sizeof(ff) - n, T(I18N_DTC_HISTORY_FMT),
                      h.items[i].hits, h.items[i].first_scan);
             break;
         }
@@ -599,10 +602,10 @@ static void build_history(void)
 
     char sum[80];
     if (h.clear_no) {
-        snprintf(sum, sizeof(sum), "%u tarama  •  %u silme (son #%u)", h.scan_no, h.clear_no,
+        snprintf(sum, sizeof(sum), T(I18N_DTC_HISTORY_FMT2), h.scan_no, h.clear_no,
                  h.last_clear_scan);
     } else {
-        snprintf(sum, sizeof(sum), "%u tarama  •  %u farklı kod", h.scan_no, h.count);
+        snprintf(sum, sizeof(sum), T(I18N_DTC_HISTORY_FMT3), h.scan_no, h.count);
     }
     lv_label_set_text(s_hist_sum, sum);
 
@@ -623,7 +626,7 @@ static void build_history(void)
     lv_obj_scroll_to_y(s_hist_list, 0, LV_ANIM_OFF);
     if (h.count == 0) {
         lv_obj_t *l = mk_label(s_hist_list, t->font_tr_sm, t->text_dim);
-        lv_label_set_text(l, "Kayıtlı arıza yok");
+        lv_label_set_text(l, T(I18N_DTC_HISTORY_EMPTY));
         return;
     }
     for (int i = 0; i < h.count; i++) {
@@ -647,8 +650,8 @@ static void build_history(void)
         lv_obj_align(lc, LV_ALIGN_TOP_LEFT, 6, 2);
 
         char right[40];
-        snprintf(right, sizeof(right), "%u kez  •  #%u%s", it->hits, it->last_scan,
-                 cleared ? "  •  silindi" : "");
+        snprintf(right, sizeof(right), T(I18N_DTC_HISTORY_HITS), it->hits, it->last_scan,
+                 cleared ? T(I18N_DTC_HISTORY_CLEARED) : "");
         lv_obj_t *lr = mk_label(row, t->font_tr_sm, t->text_dim);
         lv_label_set_text(lr, right);
         lv_obj_align(lr, LV_ALIGN_TOP_RIGHT, -6, 4);
@@ -675,16 +678,11 @@ static void open_confirm(int mode)
 {
     s_conf_mode = mode;
     if (mode == CONFIRM_CLEAR) {
-        lv_label_set_text(s_conf_title, "Arıza kodları silinsin mi?");
-        lv_label_set_text(s_conf_body,
-                          "Kontak AÇIK, motor KAPALI olmalı.\n"
-                          "Donmuş veri ve hazırlık monitörleri de sıfırlanır; "
-                          "muayeneden hemen önce silmeyin.");
+        lv_label_set_text(s_conf_title, T(I18N_DTC_CONFIRM_CLEAR));
+        lv_label_set_text(s_conf_body, T(I18N_DTC_CONFIRM_CLEAR_BODY));
     } else {
-        lv_label_set_text(s_conf_title, "Arıza kaydı silinsin mi?");
-        lv_label_set_text(s_conf_body,
-                          "Cihazda saklanan tüm arıza geçmişi kalıcı olarak silinir. "
-                          "Araçtaki kodlar etkilenmez.");
+        lv_label_set_text(s_conf_title, T(I18N_DTC_CONFIRM_ERASE));
+        lv_label_set_text(s_conf_body, T(I18N_DTC_CONFIRM_ERASE_BODY));
     }
     lv_obj_clear_flag(s_confirm, LV_OBJ_FLAG_HIDDEN);
     lv_obj_move_foreground(s_confirm);
@@ -759,7 +757,7 @@ static void create_detail(lv_obj_t *root, const ui_theme_t *t)
     s_det_hint = mk_center_label(s_detail, t->font_tr_sm, t->warn, 360, 200);
     s_det_ff   = mk_center_label(s_detail, t->font_tr_sm, t->text_dim, 380, 244);
 
-    lv_obj_t *b = mk_button(s_detail, "KAPAT", t->primary, false, close_overlay_cb, s_detail);
+    lv_obj_t *b = mk_button(s_detail, T(I18N_DTC_CLOSE), t->primary, false, close_overlay_cb, s_detail);
     lv_obj_set_width(b, 120);
     lv_obj_align(b, LV_ALIGN_TOP_MID, 0, BTN_Y);
 }
@@ -769,7 +767,7 @@ static void create_history(lv_obj_t *root, const ui_theme_t *t)
     s_hist = mk_overlay(root);
 
     lv_obj_t *title = mk_center_label(s_hist, t->font_tr_md, t->text, 300, 40);
-    lv_label_set_text(title, "ARIZA GEÇMİŞİ");
+    lv_label_set_text(title, T(I18N_DTC_HISTORY_TITLE));
     s_hist_sum = mk_center_label(s_hist, t->font_tr_sm, t->text_dim, 340, 68);
 
     s_hist_list = lv_obj_create(s_hist);
@@ -782,11 +780,11 @@ static void create_history(lv_obj_t *root, const ui_theme_t *t)
     lv_obj_set_scroll_dir(s_hist_list, LV_DIR_VER);
     lv_obj_clear_flag(s_hist_list, LV_OBJ_FLAG_SCROLL_CHAIN_HOR);
 
-    lv_obj_t *bc = mk_button(s_hist, "KAPAT", t->primary, false, close_overlay_cb, s_hist);
+    lv_obj_t *bc = mk_button(s_hist, T(I18N_DTC_CLOSE), t->primary, false, close_overlay_cb, s_hist);
     lv_obj_set_width(bc, 110);
     lv_obj_align(bc, LV_ALIGN_TOP_MID, -60, BTN_Y);
 
-    lv_obj_t *be = mk_button(s_hist, "KAYDI SİL", t->crit, false, erase_btn_cb, NULL);
+    lv_obj_t *be = mk_button(s_hist, T(I18N_DTC_CLEAR_HISTORY), t->crit, false, erase_btn_cb, NULL);
     lv_obj_set_width(be, 110);
     lv_obj_align(be, LV_ALIGN_TOP_MID, 60, BTN_Y);
 }
@@ -808,11 +806,11 @@ static void create_confirm(lv_obj_t *root, const ui_theme_t *t)
     s_conf_title = mk_center_label(card, t->font_tr_md, t->text, 330, 18);
     s_conf_body  = mk_center_label(card, t->font_tr_sm, t->text_dim, 320, 56);
 
-    lv_obj_t *bn = mk_button(card, "VAZGEÇ", t->primary, false, close_overlay_cb, s_confirm);
+    lv_obj_t *bn = mk_button(card, T(I18N_DTC_CANCEL), t->primary, false, close_overlay_cb, s_confirm);
     lv_obj_set_width(bn, 120);
     lv_obj_align(bn, LV_ALIGN_BOTTOM_MID, -68, -16);
 
-    lv_obj_t *by = mk_button(card, "SİL", t->crit, true, confirm_yes_cb, NULL);
+    lv_obj_t *by = mk_button(card, T(I18N_DTC_CLEAR), t->crit, true, confirm_yes_cb, NULL);
     lv_obj_set_width(by, 120);
     lv_obj_align(by, LV_ALIGN_BOTTOM_MID, 68, -16);
 }
@@ -885,11 +883,13 @@ void screen_dtc_create(lv_obj_t *parent)
     lv_obj_add_flag(s_list, LV_OBJ_FLAG_SCROLL_CHAIN_HOR | LV_OBJ_FLAG_GESTURE_BUBBLE);
 
     s_empty = mk_center_label(root, t->font_tr_sm, t->text_dim, 300, LIST_Y + 40);
-    lv_label_set_text(s_empty, LV_SYMBOL_OK "  Kayıtlı arıza kodu yok");
+    char empty_buf[64];
+    snprintf(empty_buf, sizeof(empty_buf), "%s  %s", LV_SYMBOL_OK, T(I18N_DTC_EMPTY));
+    lv_label_set_text(s_empty, empty_buf);
 
-    s_btn_scan  = mk_button(root, "TARA", t->primary, true, scan_btn_cb, NULL);
-    s_btn_clear = mk_button(root, "SİL", t->crit, false, clear_btn_cb, NULL);
-    s_btn_hist  = mk_button(root, "GEÇMİŞ", t->text_dim, false, hist_btn_cb, NULL);
+    s_btn_scan  = mk_button(root, T(I18N_DTC_SCAN_BTN), t->primary, true, scan_btn_cb, NULL);
+    s_btn_clear = mk_button(root, T(I18N_DTC_CLEAR_BTN), t->crit, false, clear_btn_cb, NULL);
+    s_btn_hist  = mk_button(root, T(I18N_DTC_HISTORY_TITLE), t->text_dim, false, hist_btn_cb, NULL);
     lv_obj_align(s_btn_scan, LV_ALIGN_TOP_MID, -(BTN_W + 8), BTN_Y);
     lv_obj_align(s_btn_clear, LV_ALIGN_TOP_MID, 0, BTN_Y);
     lv_obj_align(s_btn_hist, LV_ALIGN_TOP_MID, BTN_W + 8, BTN_Y);

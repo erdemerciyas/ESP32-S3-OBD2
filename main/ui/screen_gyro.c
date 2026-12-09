@@ -1,5 +1,6 @@
 #include "screen_gyro.h"
 #include "theme.h"
+#include "i18n.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -54,6 +55,12 @@ static lv_obj_t *s_glayer;
 static lv_obj_t *s_ball;
 static lv_obj_t *s_trail;
 static lv_obj_t *s_zero_btn;
+static lv_obj_t *s_zero_lbl;
+static lv_obj_t *s_cal_lbl;
+static lv_obj_t *s_cal_title;
+static lv_obj_t *s_cal_close;
+static lv_obj_t *s_cal_del;
+static uint32_t s_i18n_epoch;
 static lv_point_t s_hz_pts[2];
 static lv_point_t s_tr_pts[GY_TRAIL];
 static int s_tr_n;
@@ -151,7 +158,7 @@ static void set_horizon(float pitch, float roll)
     lv_line_set_points(s_horizon, s_hz_pts, 2);
 }
 
-static lv_obj_t *pill_btn(lv_obj_t *root, const char *txt, lv_coord_t x, lv_event_cb_t cb)
+static lv_obj_t *pill_btn(lv_obj_t *root, const char *txt, lv_coord_t x, lv_event_cb_t cb, lv_obj_t **lbl_out)
 {
     const ui_theme_t *t = theme_get();
     lv_obj_t *b = lv_btn_create(root);
@@ -172,6 +179,7 @@ static lv_obj_t *pill_btn(lv_obj_t *root, const char *txt, lv_coord_t x, lv_even
     lv_obj_set_style_text_letter_space(l, 1, 0);
     lv_obj_set_style_text_color(l, t->primary, 0);
     lv_obj_center(l);
+    if (lbl_out) *lbl_out = l;
     return b;
 }
 
@@ -198,8 +206,8 @@ static void cal_open_cb(lv_event_t *e)
 {
     (void)e;
     s_cal_shown_state = -1;
-    lv_label_set_text_static(s_cal_msg, "Aracı düz zemine park edin,\nmotor çalışabilir, kıpırdamayın.");
-    lv_label_set_text_static(s_cal_go_lbl, "BAŞLAT");
+    lv_label_set_text_static(s_cal_msg, T(I18N_GYRO_PARK));
+    lv_label_set_text_static(s_cal_go_lbl, T(I18N_GYRO_START));
     lv_arc_set_value(s_cal_arc, 0);
     lv_obj_clear_flag(s_cal, LV_OBJ_FLAG_HIDDEN);
 }
@@ -230,7 +238,7 @@ static void cal_clear_cb(lv_event_t *e)
 {
     (void)e;
     imu_calib_clear();
-    lv_label_set_text_static(s_cal_msg, "Kalibrasyon silindi.\nDikey montaj varsayılıyor.");
+    lv_label_set_text_static(s_cal_msg, T(I18N_GYRO_CLEARED));
     s_cal_shown_state = -1;
 }
 
@@ -254,8 +262,9 @@ static void create_cal_panel(lv_obj_t *root)
     lv_arc_set_range(s_cal_arc, 0, 100);
     lv_arc_set_value(s_cal_arc, 0);
 
-    lv_obj_t *title = lv_label_create(s_cal);
-    lv_label_set_text_static(title, "KALİBRASYON");
+    s_cal_title = lv_label_create(s_cal);
+    lv_label_set_text_static(s_cal_title, T(I18N_GYRO_CALIBRATION));
+    lv_obj_t *title = s_cal_title;
     lv_obj_set_style_text_font(title, t->font_tr_md, 0);
     lv_obj_set_style_text_letter_space(title, 3, 0);
     lv_obj_set_style_text_color(title, t->primary, 0);
@@ -281,8 +290,9 @@ static void create_cal_panel(lv_obj_t *root)
     lv_obj_set_style_text_color(s_cal_go_lbl, t->bg, 0);
     lv_obj_center(s_cal_go_lbl);
 
-    lv_obj_t *close = lv_label_create(s_cal);
-    lv_label_set_text_static(close, "KAPAT");
+    s_cal_close = lv_label_create(s_cal);
+    lv_label_set_text_static(s_cal_close, T(I18N_GYRO_CLOSE));
+    lv_obj_t *close = s_cal_close;
     lv_obj_set_style_text_font(close, t->font_tr_sm, 0);
     lv_obj_set_style_text_color(close, t->text_dim, 0);
     lv_obj_add_flag(close, LV_OBJ_FLAG_CLICKABLE);
@@ -290,8 +300,9 @@ static void create_cal_panel(lv_obj_t *root)
     lv_obj_align(close, LV_ALIGN_CENTER, -60, 104);
     lv_obj_add_event_cb(close, cal_close_cb, LV_EVENT_CLICKED, NULL);
 
-    lv_obj_t *clr = lv_label_create(s_cal);
-    lv_label_set_text_static(clr, "SİL");
+    s_cal_del = lv_label_create(s_cal);
+    lv_label_set_text_static(s_cal_del, T(I18N_GYRO_DELETE));
+    lv_obj_t *clr = s_cal_del;
     lv_obj_set_style_text_font(clr, t->font_tr_sm, 0);
     lv_obj_set_style_text_color(clr, t->crit, 0);
     lv_obj_add_flag(clr, LV_OBJ_FLAG_CLICKABLE);
@@ -416,8 +427,8 @@ void screen_gyro_create(lv_obj_t *parent)
     lv_obj_set_style_text_color(s_hint, t->text_dim, 0);
     lv_obj_align(s_hint, LV_ALIGN_CENTER, 0, GY_HINT_Y);
 
-    s_zero_btn = pill_btn(root, "SIFIRLA", -GY_BTN_DX, zero_cb);
-    pill_btn(root, "KALİBRE", GY_BTN_DX, cal_open_cb);
+    s_zero_btn = pill_btn(root, T(I18N_GYRO_RESET), -GY_BTN_DX, zero_cb, &s_zero_lbl);
+    pill_btn(root, T(I18N_GYRO_CALIBRATE), GY_BTN_DX, cal_open_cb, &s_cal_lbl);
 
     create_cal_panel(root);
 }
@@ -433,9 +444,9 @@ static void apply_mode(void)
     }
     if (g) lv_obj_clear_flag(s_glayer, LV_OBJ_FLAG_HIDDEN);
     else lv_obj_add_flag(s_glayer, LV_OBJ_FLAG_HIDDEN);
-    lv_label_set_text_static(s_mode_lbl, g ? "G-METRE" : "EĞİM");
-    lv_label_set_text_static(s_name_l, g ? "İVME" : "PITCH");
-    lv_label_set_text_static(s_name_r, g ? "YANAL" : "ROLL");
+    lv_label_set_text_static(s_mode_lbl, g ? T(I18N_GYRO_MODE_G) : T(I18N_GYRO_MODE_TILT));
+    lv_label_set_text_static(s_name_l, g ? T(I18N_GYRO_NAME_L_G) : T(I18N_GYRO_NAME_L_TILT));
+    lv_label_set_text_static(s_name_r, g ? T(I18N_GYRO_NAME_R_G) : T(I18N_GYRO_NAME_R_TILT));
     memset(s_prev_val, 0, sizeof(s_prev_val));
     memset(s_prev_lvl, -1, sizeof(s_prev_lvl));
     s_prev_hz_p = s_prev_hz_r = INT16_MIN;
@@ -451,19 +462,19 @@ static void update_cal_panel(const imu_snapshot_t *s)
         lv_arc_set_value(s_cal_arc, (int16_t)(s->calib_progress * 100));
         if (s_cal_shown_state != IMU_CAL_RUNNING + 100) {
             s_cal_shown_state = IMU_CAL_RUNNING + 100;
-            lv_label_set_text_static(s_cal_msg, "Ölçülüyor...\nKıpırdamayın.");
+            lv_label_set_text_static(s_cal_msg, T(I18N_GYRO_MEASURING));
             lv_label_set_text_static(s_cal_go_lbl, "...");
         }
     } else if (s->calib_state != (int)s_cal_shown_state && s_cal_shown_state >= IMU_CAL_RUNNING) {
         s_cal_shown_state = s->calib_state;
         if (s->calib_state == IMU_CAL_OK) {
             lv_arc_set_value(s_cal_arc, 100);
-            lv_label_set_text_static(s_cal_msg, "Kalibre edildi.\nİleri yön sürüşte otomatik\niyileştirilir.");
-            lv_label_set_text_static(s_cal_go_lbl, "TAMAM");
+            lv_label_set_text_static(s_cal_msg, T(I18N_GYRO_DONE));
+            lv_label_set_text_static(s_cal_go_lbl, T(I18N_GYRO_DONE_BTN));
         } else if (s->calib_state == IMU_CAL_MOVED) {
             lv_arc_set_value(s_cal_arc, 0);
-            lv_label_set_text_static(s_cal_msg, "Hareket algılandı.\nAraç dururken tekrar deneyin.");
-            lv_label_set_text_static(s_cal_go_lbl, "TEKRAR");
+            lv_label_set_text_static(s_cal_msg, T(I18N_GYRO_MOVED));
+            lv_label_set_text_static(s_cal_go_lbl, T(I18N_GYRO_RETRY_BTN));
         }
     }
 }
@@ -472,6 +483,32 @@ void screen_gyro_update(const imu_snapshot_t *snap)
 {
     const ui_theme_t *t = theme_get();
     uint32_t now = lv_tick_get();
+
+    uint32_t ep = i18n_lang_epoch();
+    if (ep != s_i18n_epoch) {
+        s_i18n_epoch = ep;
+        apply_mode();
+        lv_label_set_text_static(s_zero_lbl, T(I18N_GYRO_RESET));
+        lv_label_set_text_static(s_cal_lbl, T(I18N_GYRO_CALIBRATE));
+        lv_label_set_text_static(s_cal_title, T(I18N_GYRO_CALIBRATION));
+        lv_label_set_text_static(s_cal_close, T(I18N_GYRO_CLOSE));
+        lv_label_set_text_static(s_cal_del, T(I18N_GYRO_DELETE));
+        if (!lv_obj_has_flag(s_cal, LV_OBJ_FLAG_HIDDEN)) {
+            if (s_cal_shown_state == IMU_CAL_RUNNING) {
+                lv_label_set_text_static(s_cal_msg, T(I18N_GYRO_MEASURING));
+                lv_label_set_text_static(s_cal_go_lbl, "...");
+            } else if (s_cal_shown_state == IMU_CAL_OK) {
+                lv_label_set_text_static(s_cal_msg, T(I18N_GYRO_DONE));
+                lv_label_set_text_static(s_cal_go_lbl, T(I18N_GYRO_DONE_BTN));
+            } else if (s_cal_shown_state == IMU_CAL_MOVED) {
+                lv_label_set_text_static(s_cal_msg, T(I18N_GYRO_MOVED));
+                lv_label_set_text_static(s_cal_go_lbl, T(I18N_GYRO_RETRY_BTN));
+            } else {
+                lv_label_set_text_static(s_cal_msg, T(I18N_GYRO_PARK));
+                lv_label_set_text_static(s_cal_go_lbl, T(I18N_GYRO_START));
+            }
+        }
+    }
 
     if (s_mode_dirty) {
         s_mode_dirty = false;
@@ -488,7 +525,7 @@ void screen_gyro_update(const imu_snapshot_t *snap)
         set_text_cached(s_val_pitch, 0, "--");
         set_text_cached(s_val_roll, 1, "--");
         set_text_cached(s_val_incl, 2, "--");
-        set_text_cached(s_hint, 3, "Sensör yok");
+        set_text_cached(s_hint, 3, T(I18N_GYRO_SENSOR_NONE));
         s_have_f = false;
         return;
     }
@@ -523,8 +560,8 @@ void screen_gyro_update(const imu_snapshot_t *snap)
         set_text_cached(s_val_pitch, 0, b);
         snprintf(b, sizeof(b), "%+d\xC2\xB0", (int)lroundf(s_fr));
         set_text_cached(s_val_roll, 1, b);
-        snprintf(b, sizeof(b), "EĞİM %d\xC2\xB0  MAKS %d\xC2\xB0/%d\xC2\xB0", (int)lroundf(incl),
-                 (int)lroundf(snap->peak_pitch), (int)lroundf(snap->peak_roll));
+        TF(b, sizeof(b), I18N_GYRO_TILT_FMT, (int)lroundf(incl),
+            (int)lroundf(snap->peak_pitch), (int)lroundf(snap->peak_roll));
         set_text_cached(s_val_incl, 2, b);
         lv[0] = angle_level(s_fp);
         lv[1] = angle_level(s_fr);
@@ -553,7 +590,7 @@ void screen_gyro_update(const imu_snapshot_t *snap)
         set_text_cached(s_val_pitch, 0, b);
         snprintf(b, sizeof(b), "%.2f g", fabsf(s_ft));
         set_text_cached(s_val_roll, 1, b);
-        snprintf(b, sizeof(b), "MAKS %.2f g", snap->peak_g);
+        TF(b, sizeof(b), I18N_GYRO_PEAK_FMT, snap->peak_g);
         set_text_cached(s_val_incl, 2, b);
         lv[0] = g_level(s_fl);
         lv[1] = g_level(s_ft);
@@ -576,9 +613,9 @@ void screen_gyro_update(const imu_snapshot_t *snap)
         lv_obj_set_style_bg_color(s_ball, level_color(lv[2]), 0);
     }
 
-    const char *hint = !snap->calibrated ? "Kalibre edilmedi"
-                     : snap->stationary ? "Duruyor"
-                     : snap->speed_comp ? "Hız telafisi açık"
+    const char *hint = !snap->calibrated ? T(I18N_GYRO_NOT_CAL)
+                     : snap->stationary ? T(I18N_GYRO_HOLDING)
+                     : snap->speed_comp ? T(I18N_GYRO_SPEED_COMP)
                      : "";
     set_text_cached(s_hint, 3, hint);
 }

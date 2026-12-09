@@ -2,6 +2,7 @@
 #include "theme.h"
 #include "roll_feed.h"
 #include "roll_cfg.h"
+#include "i18n.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -209,7 +210,9 @@ lv_obj_t *screen_roll_create(lv_obj_t *parent)
     lv_obj_set_ext_click_area(home, 14);
     lv_obj_add_event_cb(home, home_click_cb, LV_EVENT_CLICKED, NULL);
     lv_obj_t *hl = lv_label_create(home);
-    lv_label_set_text_static(hl, LV_SYMBOL_HOME "  MENÜ");
+    char hl_buf[48];
+    snprintf(hl_buf, sizeof(hl_buf), LV_SYMBOL_HOME "  %s", T(I18N_ROLL_MENU));
+    lv_label_set_text(hl, hl_buf);
     lv_obj_set_style_text_font(hl, t->font_tr_sm, 0);
     lv_obj_set_style_text_color(hl, t->text, 0);
     lv_obj_center(hl);
@@ -258,7 +261,7 @@ static void apply_source(const roll_snapshot_t *s)
                                                                  : theme_get()->text, 0);
     lv_label_set_text_static(s_badge_lbl, s->src == ROLL_SRC_GPS   ? LV_SYMBOL_GPS "  GPS"
                                         : s->src == ROLL_SRC_OBD   ? LV_SYMBOL_CHARGE "  OBD"
-                                                                   : "SİNYAL YOK");
+                                                                   : T(I18N_ROLL_NO_SIGNAL));
 }
 
 /* Saniyede birkaç kez yeterli olan metinler. */
@@ -269,37 +272,37 @@ static void apply_slow(const roll_snapshot_t *s)
 
     if (s->src == ROLL_SRC_GPS) {
         if (s->gps_acc_kmh >= 0) {
-            snprintf(buf, sizeof(buf), "doğruluk ~%.1f %s", disp(s->gps_acc_kmh), unit_str());
+            TF(buf, sizeof(buf), I18N_ROLL_ACC_FMT, disp(s->gps_acc_kmh), unit_str());
         } else {
-            snprintf(buf, sizeof(buf), "telefon GPS");
+            snprintf(buf, sizeof(buf), "%s", T(I18N_ROLL_PHONE_GPS));
         }
     } else if (s->src == ROLL_SRC_OBD) {
-        snprintf(buf, sizeof(buf), "ECU hızı");
+        snprintf(buf, sizeof(buf), "%s", T(I18N_ROLL_ECU_SPEED));
     } else {
-        snprintf(buf, sizeof(buf), s->phone ? "GPS fix bekleniyor" : "Telefon veya OBD bekleniyor");
+        snprintf(buf, sizeof(buf), "%s", s->phone ? T(I18N_ROLL_GPS_FIX_WAIT) : T(I18N_ROLL_PHONE_OR_OBD_WAIT));
     }
     set_text_if(s_note, buf);
 
     /* GPS hapı */
     if (s->gps_hz > 0.05f) {
-        snprintf(buf, sizeof(buf), "%.1f Hz", s->gps_hz);
+        TF(buf, sizeof(buf), I18N_ROLL_GPS_FREQ, s->gps_hz);
     } else {
         snprintf(buf, sizeof(buf), "--");
     }
     set_text_if(s_gps.val, buf);
     if (s->gps_sats >= 0 && s->gps_hz > 0.05f) {
-        snprintf(buf, sizeof(buf), "GPS %d uydu", s->gps_sats);
+        TF(buf, sizeof(buf), I18N_ROLL_GPS_SATS, s->gps_sats);
     } else {
-        snprintf(buf, sizeof(buf), s->phone ? "GPS" : "GPS yok");
+        snprintf(buf, sizeof(buf), "%s", s->phone ? "GPS" : T(I18N_ROLL_GPS_OFF));
     }
     set_text_if(s_gps.cap, buf);
     pill_accent(&s_gps, t->primary, s->gps_ok);
 
     /* OBD hapı */
     if (s->obd_ok) {
-        snprintf(buf, sizeof(buf), "%.1f Hz", s->obd_hz);
+        TF(buf, sizeof(buf), I18N_ROLL_OBD_FREQ, s->obd_hz);
         set_text_if(s_obd.val, buf);
-        snprintf(buf, sizeof(buf), "OBD %d", (int)lroundf(disp(s->obd_kmh)));
+        TF(buf, sizeof(buf), I18N_ROLL_OBD_SPEED, (int)lroundf(disp(s->obd_kmh)));
         set_text_if(s_obd.cap, buf);
     } else {
         set_text_if(s_obd.val, "--");
@@ -310,7 +313,7 @@ static void apply_slow(const roll_snapshot_t *s)
     /* IMU hapı */
     snprintf(buf, sizeof(buf), "%+.2f g", s->a_long / 9.80665f);
     set_text_if(s_imu.val, buf);
-    snprintf(buf, sizeof(buf), "Eğim %.1f°", s->pitch_deg);
+    TF(buf, sizeof(buf), I18N_ROLL_IMU_PITCH, s->pitch_deg);
     set_text_if(s_imu.cap, buf);
     pill_accent(&s_imu, t->ok, true);
 
@@ -319,13 +322,13 @@ static void apply_slow(const roll_snapshot_t *s)
     const char *rt;
     if (s->tel) {
         rc = t->accent;
-        rt = "Telefona kaydediliyor";
+        rt = T(I18N_ROLL_REC_PHONE);
     } else if (s->phone) {
         rc = t->warn;
-        rt = "Telefon bağlı";
+        rt = T(I18N_ROLL_REC_LINKED);
     } else {
         rc = t->text_dim;
-        rt = "Telefon bekleniyor";
+        rt = T(I18N_ROLL_REC_WAIT);
     }
     if (strcmp(lv_label_get_text(s_rec_lbl), rt) != 0) {
         lv_label_set_text_static(s_rec_lbl, rt);

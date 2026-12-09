@@ -1,6 +1,7 @@
 #include "ui.h"
 #include "theme.h"
 #include "vehicle_data.h"
+#include "i18n.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdint.h>
@@ -33,25 +34,25 @@ typedef enum { U_PCT, U_KPA, U_TEMP, U_DEG, U_GS, U_VOLT } unit_kind_t;
 
 typedef struct {
     uint8_t     pid;
-    const char *name;
+    enum i18n_key name;
     unit_kind_t unit;
     float       lo, hi;         /* arc range (metric units); lo == -hi → centre-zero */
     uint8_t     decimals;
 } ld_metric_t;
 
 static const ld_metric_t s_metrics[] = {
-    { 0x11, "Throttle", U_PCT,    0.0f, 100.0f, 0 },
-    { 0x04, "Load",     U_PCT,    0.0f, 100.0f, 0 },
-    { 0x0B, "MAP",      U_KPA,    0.0f, 110.0f, 0 },
-    { 0x0F, "Intake",   U_TEMP, -20.0f,  80.0f, 0 },
-    { 0x5C, "Oil",      U_TEMP,  40.0f, 150.0f, 0 },
-    { 0x0E, "Timing",   U_DEG,  -10.0f,  50.0f, 1 },
-    { 0x10, "MAF",      U_GS,     0.0f, 100.0f, 1 },
-    { 0x06, "STFT",     U_PCT,  -25.0f,  25.0f, 1 },
-    { 0x07, "LTFT",     U_PCT,  -25.0f,  25.0f, 1 },
-    { 0x14, "O2 S1",    U_VOLT,   0.0f,   1.0f, 2 },
-    { 0x15, "O2 S2",    U_VOLT,   0.0f,   1.0f, 2 },
-    { 0x2F, "Fuel",     U_PCT,    0.0f, 100.0f, 0 },
+    { 0x11, I18N_GRID_THROTTLE, U_PCT,    0.0f, 100.0f, 0 },
+    { 0x04, I18N_GRID_LOAD,     U_PCT,    0.0f, 100.0f, 0 },
+    { 0x0B, I18N_GRID_MAP,      U_KPA,    0.0f, 110.0f, 0 },
+    { 0x0F, I18N_GRID_INTAKE,   U_TEMP, -20.0f,  80.0f, 0 },
+    { 0x5C, I18N_DASH_OIL,      U_TEMP,  40.0f, 150.0f, 0 },
+    { 0x0E, I18N_GRID_TIMING,   U_DEG,  -10.0f,  50.0f, 1 },
+    { 0x10, I18N_GRID_MAF,      U_GS,     0.0f, 100.0f, 1 },
+    { 0x06, I18N_GRID_STFT,     U_PCT,  -25.0f,  25.0f, 1 },
+    { 0x07, I18N_GRID_LTFT,     U_PCT,  -25.0f,  25.0f, 1 },
+    { 0x14, I18N_GRID_O2_S1,    U_VOLT,   0.0f,   1.0f, 2 },
+    { 0x15, I18N_GRID_O2_S2,    U_VOLT,   0.0f,   1.0f, 2 },
+    { 0x2F, I18N_GRID_FUEL,     U_PCT,    0.0f, 100.0f, 0 },
 };
 #define METRIC_COUNT ((int)(sizeof(s_metrics) / sizeof(s_metrics[0])))
 
@@ -214,7 +215,7 @@ static void select_metric(int i)
     s_prev_hero_lvl = -1;
 
     if (i < 0) {
-        lv_label_set_text_static(s_hero_name, "NO DATA");
+        lv_label_set_text_static(s_hero_name, T(I18N_NO_DATA));
         lv_label_set_text_static(s_hero_val, "--");
         lv_label_set_text_static(s_hero_unit, "");
         lv_label_set_text_static(s_min_lbl, "");
@@ -227,7 +228,7 @@ static void select_metric(int i)
     style_segment(i, true);
 
     char up[16];
-    const char *src = s_metrics[i].name;
+    const char *src = T(s_metrics[i].name);
     size_t k = 0;
     for (; src[k] && k < sizeof(up) - 1; k++) {
         up[k] = (char)toupper((unsigned char)src[k]);
@@ -356,11 +357,11 @@ static void create_chip(lv_obj_t *parent, int i, const ui_theme_t *t)
     lv_obj_add_event_cb(chip, chip_click_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
 
     s_chip_name[i] = lv_label_create(chip);
-    lv_label_set_text_static(s_chip_name[i], s_metrics[i].name);
+    lv_label_set_text_static(s_chip_name[i], T(s_metrics[i].name));
     lv_label_set_long_mode(s_chip_name[i], LV_LABEL_LONG_CLIP);
     lv_obj_set_width(s_chip_name[i], LV_PCT(100));
     lv_obj_set_style_text_align(s_chip_name[i], LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(s_chip_name[i], &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_font(s_chip_name[i], &lv_font_zh_14, 0);
     lv_obj_set_style_text_color(s_chip_name[i], t->text_dim, 0);
     lv_obj_align(s_chip_name[i], LV_ALIGN_TOP_MID, 0, 0);
 

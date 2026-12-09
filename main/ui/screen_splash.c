@@ -1,4 +1,5 @@
 #include "screen_splash.h"
+#include "i18n.h"
 #include "theme.h"
 #include "fx3d.h"
 #include "bsp.h"
@@ -351,16 +352,16 @@ lv_obj_t *screen_splash_create(lv_obj_t *parent)
 
     s_sub = mk_label(s_root, t->font_tr_sm, t->primary, SP_SUB_Y);
     lv_obj_set_style_text_letter_space(s_sub, 5, 0);
-    lv_label_set_text_static(s_sub, "AKILLI ARAÇ SİSTEMİ");
+    lv_label_set_text_static(s_sub, T(I18N_SPLASH_TITLE));
 
     s_mod = mk_label(s_root, t->font_tr_sm, t->text_dim, SP_MOD_Y);
     lv_obj_set_style_text_letter_space(s_mod, 2, 0);
-    lv_label_set_text_static(s_mod, "OBD  |  NAV  |  SENSÖR");
+    lv_label_set_text_static(s_mod, T(I18N_SPLASH_SUB));
 
     s_profile = mk_label(s_root, t->font_md, t->text, SP_PROFILE_Y);
     lv_label_set_text(s_profile, vehicle_profile_get()->display_name);
 
-    s_status = mk_label(s_root, &lv_font_montserrat_14, t->text_dim, SP_STATUS_Y);
+    s_status = mk_label(s_root, &lv_font_zh_14, t->text_dim, SP_STATUS_Y);
     lv_label_set_long_mode(s_status, LV_LABEL_LONG_DOT);
     lv_obj_set_width(s_status, 240);
     s_prev_status[0] = '\0';

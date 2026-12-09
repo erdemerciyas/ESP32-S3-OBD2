@@ -1,6 +1,7 @@
 #include "screen_nav_pages.h"
 #include "theme.h"
 #include "nav_track.h"
+#include "i18n.h"
 #include <stdio.h>
 
 /* Rota özeti: gidilen mesafe, süre, ortalama hız ve geçilen yollar
@@ -29,9 +30,9 @@ void nav_format_duration(uint32_t s, char *buf, size_t len)
 {
     uint32_t m = s / 60;
     if (m < 60) {
-        snprintf(buf, len, "%u dk", (unsigned)m);
+        TF(buf, len, I18N_TRIP_DUR_FMT, (unsigned)m);
     } else {
-        snprintf(buf, len, "%u sa %02u dk", (unsigned)(m / 60), (unsigned)(m % 60));
+        TF(buf, len, I18N_TRIP_DUR_HR_FMT, (unsigned)(m / 60), (unsigned)(m % 60));
     }
 }
 
@@ -63,7 +64,7 @@ lv_obj_t *nav_trip_page_create(lv_obj_t *parent)
     lv_obj_clear_flag(root, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
 
     lv_obj_t *title = lv_label_create(root);
-    lv_label_set_text_static(title, "ROTA");
+    lv_label_set_text_static(title, T(I18N_TRIP_TITLE));
     lv_obj_set_style_text_font(title, t->font_md, 0);
     lv_obj_set_style_text_color(title, t->text_dim, 0);
     lv_obj_set_style_text_letter_space(title, 6, 0);
@@ -75,8 +76,8 @@ lv_obj_t *nav_trip_page_create(lv_obj_t *parent)
     lv_obj_set_style_text_color(s_dist, t->primary, 0);
     lv_obj_align(s_dist, LV_ALIGN_CENTER, 0, TP_DIST_Y);
 
-    s_dur = stat(root, -TP_STAT_DX, "SÜRE");
-    s_avg = stat(root, TP_STAT_DX, "ORT. HIZ");
+    s_dur = stat(root, -TP_STAT_DX, T(I18N_TRIP_DURATION));
+    s_avg = stat(root, TP_STAT_DX, T(I18N_TRIP_AVG));
 
     for (int i = 0; i < TP_ROADS; i++) {
         s_roads[i] = lv_label_create(root);
@@ -90,7 +91,7 @@ lv_obj_t *nav_trip_page_create(lv_obj_t *parent)
     }
 
     s_empty = lv_label_create(root);
-    lv_label_set_text_static(s_empty, "Rota başlayınca kaydedilir");
+    lv_label_set_text_static(s_empty, T(I18N_TRIP_EMPTY));
     lv_obj_set_style_text_font(s_empty, t->font_tr_sm, 0);
     lv_obj_set_style_text_color(s_empty, t->text_dim, 0);
     lv_obj_align(s_empty, LV_ALIGN_CENTER, 0, TP_ROAD_Y0 + TP_ROAD_DY);

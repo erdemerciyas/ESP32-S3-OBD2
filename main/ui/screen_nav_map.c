@@ -3,6 +3,7 @@
 #include "nav_map.h"
 #include "nav_track.h"
 #include "nav_service.h"
+#include "i18n.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -171,7 +172,7 @@ static void create_zoom_controls(lv_obj_t *root)
     lv_obj_set_ext_click_area(fit, 8);
     lv_obj_add_event_cb(fit, fit_cb, LV_EVENT_CLICKED, NULL);
     lv_obj_t *l = lv_label_create(fit);
-    lv_label_set_text_static(l, "TÜMÜ");
+    lv_label_set_text_static(l, T(I18N_MAP_ALL_CAP));
     lv_obj_set_style_text_font(l, t->font_tr_sm, 0);
     lv_obj_set_style_text_color(l, t->text, 0);
     lv_obj_center(l);
@@ -192,7 +193,7 @@ lv_obj_t *nav_map_page_create(lv_obj_t *parent)
     lv_obj_add_flag(s_img, LV_OBJ_FLAG_HIDDEN);
 
     s_wait = lv_label_create(root);
-    lv_label_set_text_static(s_wait, "Harita bekleniyor");
+    lv_label_set_text_static(s_wait, T(I18N_MAP_WAITING));
     lv_obj_set_style_text_font(s_wait, t->font_tr_sm, 0);
     lv_obj_set_style_text_color(s_wait, t->text_dim, 0);
     lv_obj_align(s_wait, LV_ALIGN_CENTER, 0, 110);

@@ -2,6 +2,7 @@
 #include "theme.h"
 #include "fx3d.h"
 #include "clock.h"
+#include "i18n.h"
 #include "esp_heap_caps.h"
 #include <math.h>
 
@@ -220,8 +221,8 @@ static void refresh_text(const struct tm *tm, bool valid)
             lv_label_set_text_static(s_time[i], "--:--");
         }
         lv_label_set_text_static(s_day, "");
-        lv_label_set_text_static(s_date, "SAAT AYARLANMADI");
-        lv_label_set_text_static(s_hint, "NAV modunda telefonu ba\xC4\x9Flay\xC4\xB1n");
+        lv_label_set_text_static(s_date, T(I18N_CLOCK_NOT_SET));
+        lv_label_set_text_static(s_hint, T(I18N_CLOCK_HINT));
     }
 }
 
@@ -278,7 +279,7 @@ void screen_clock_create(void)
     s_date = mk_label(t->font_tr_md, t->primary, CK_DATE_Y, 3);
     s_hint = mk_label(t->font_tr_sm, t->text_dim, CK_HINT_Y, 0);
 
-    lv_obj_t *brand = mk_label(&lv_font_montserrat_14, t->text_dim, CK_BRAND_Y, 8);
+    lv_obj_t *brand = mk_label(&lv_font_zh_14, t->text_dim, CK_BRAND_Y, 8);
     lv_label_set_text_static(brand, "AURA");
 }
 

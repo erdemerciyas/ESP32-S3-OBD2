@@ -89,6 +89,11 @@
 #define UI_RING_ROT           120   /* 300° ring, 60° gap centred on 6 o'clock */
 #define UI_RING_SWEEP         300   /* (the gap keeps the dot navigation free) */
 
+extern const lv_font_t lv_font_zh_14;
+extern const lv_font_t lv_font_zh_16;
+extern const lv_font_t lv_font_zh_20;
+extern const lv_font_t lv_font_zh_28;
+
 lv_coord_t ui_chord_width_at_y(lv_coord_t y_tab);
 lv_coord_t theme_safe_width(lv_coord_t y_top, lv_coord_t y_bottom);
 

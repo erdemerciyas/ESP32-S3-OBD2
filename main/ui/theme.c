@@ -6,6 +6,10 @@ extern const lv_font_t lv_font_montserrat_56;
 extern const lv_font_t lv_font_montserrat_94_bold;
 extern const lv_font_t lv_font_tr_16;
 extern const lv_font_t lv_font_tr_20;
+extern const lv_font_t lv_font_zh_14;
+extern const lv_font_t lv_font_zh_16;
+extern const lv_font_t lv_font_zh_20;
+extern const lv_font_t lv_font_zh_28;
 
 static ui_theme_t s_theme = {
     .bg         = LV_COLOR_MAKE(0x02, 0x06, 0x0A),
@@ -21,15 +25,15 @@ static ui_theme_t s_theme = {
     .crit       = LV_COLOR_MAKE(0xFF, 0x2A, 0x2A),
     .arc_bg     = LV_COLOR_MAKE(0x08, 0x12, 0x1C),
     .border     = LV_COLOR_MAKE(0x1C, 0x2A, 0x3C),
-    .font_sm    = &lv_font_montserrat_16,
-    .font_md    = &lv_font_montserrat_20,
-    .font_lg    = &lv_font_montserrat_28,
+    .font_sm    = &lv_font_zh_16,
+    .font_md    = &lv_font_zh_20,
+    .font_lg    = &lv_font_zh_28,
     .font_xl    = &lv_font_montserrat_48,
     .font_xxl   = &lv_font_montserrat_56,
     .font_value = &lv_font_montserrat_94_bold,
-    .font_data  = &lv_font_montserrat_28,
-    .font_tr_sm = &lv_font_tr_16,
-    .font_tr_md = &lv_font_tr_20,
+    .font_data  = &lv_font_zh_28,
+    .font_tr_sm = &lv_font_zh_16,
+    .font_tr_md = &lv_font_zh_20,
 };
 
 const ui_theme_t *theme_get(void)
