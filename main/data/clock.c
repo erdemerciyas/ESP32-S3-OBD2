@@ -1,4 +1,5 @@
 #include "clock.h"
+#include "i18n.h"
 #include "app_log.h"
 #include "driver/i2c.h"
 #include "nvs.h"
@@ -152,20 +153,12 @@ bool clock_now(struct tm *out)
 
 const char *clock_day_name(int wday)
 {
-    static const char *const DAYS[] = {
-        "PAZAR", "PAZARTES\xC4\xB0", "SALI", "\xC3\x87" "AR\xC5\x9E" "AMBA",
-        "PER\xC5\x9E" "EMBE", "CUMA", "CUMARTES\xC4\xB0",
-    };
-    return DAYS[(unsigned)wday % 7];
+    return i18n_str(I18N_DAY_0 + (unsigned)wday % 7);
 }
 
 const char *clock_month_name(int mon)
 {
-    static const char *const MONTHS[] = {
-        "OCAK", "\xC5\x9E" "UBAT", "MART", "N\xC4\xB0SAN", "MAYIS", "HAZ\xC4\xB0RAN",
-        "TEMMUZ", "A\xC4\x9EUSTOS", "EYL\xC3\x9CL", "EK\xC4\xB0M", "KASIM", "ARALIK",
-    };
-    return MONTHS[(unsigned)mon % 12];
+    return i18n_str(I18N_MON_0 + (unsigned)mon % 12);
 }
 
 bool clock_saver_enabled(void)

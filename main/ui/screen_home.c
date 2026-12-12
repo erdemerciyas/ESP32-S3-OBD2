@@ -1,6 +1,7 @@
 #include "ui.h"
 #include "theme.h"
 #include "app_mode.h"
+#include "i18n.h"
 #include "fx3d.h"
 #include "esp_heap_caps.h"
 #include "esp_app_desc.h"
@@ -166,14 +167,14 @@ lv_obj_t *screen_home_create(lv_obj_t *parent)
     lv_obj_align(title, LV_ALIGN_CENTER, 0, HM_TITLE_Y);
 
     lv_obj_t *sub = lv_label_create(root);
-    lv_label_set_text_static(sub, "Mod seçin");
+    lv_label_set_text_static(sub, T(I18N_HOME_SUB));
     lv_obj_set_style_text_font(sub, t->font_tr_sm, 0);
     lv_obj_set_style_text_color(sub, t->text_dim, 0);
     lv_obj_align(sub, LV_ALIGN_CENTER, 0, HM_SUB_Y);
 
-    create_tile(root, APP_MODE_OBD, -HM_TILE_DX, HM_TOP_Y, LV_SYMBOL_CHARGE, "OBD", "Araç verisi", t->primary);
-    create_tile(root, APP_MODE_NAV, HM_TILE_DX, HM_TOP_Y, LV_SYMBOL_GPS, "NAV", "Navigasyon", t->secondary);
-    create_tile(root, APP_MODE_ROLL, 0, HM_BOT_Y, NULL, "ROLL", "Hızlanma", t->accent);
+    create_tile(root, APP_MODE_OBD, -HM_TILE_DX, HM_TOP_Y, LV_SYMBOL_CHARGE, "OBD", T(I18N_HOME_OBD_SUB), t->primary);
+    create_tile(root, APP_MODE_NAV, HM_TILE_DX, HM_TOP_Y, LV_SYMBOL_GPS, "NAV", T(I18N_HOME_NAV_SUB), t->secondary);
+    create_tile(root, APP_MODE_ROLL, 0, HM_BOT_Y, NULL, "ROLL", T(I18N_HOME_ROLL_SUB), t->accent);
 
     s_info = lv_label_create(root);
     lv_label_set_text_static(s_info, "");
@@ -241,7 +242,7 @@ void screen_home_update(void)
     if (busy != s_prev_busy) {
         s_prev_busy = busy;
         if (busy) {
-            lv_label_set_text_static(s_info, "Geçiliyor...");
+            lv_label_set_text_static(s_info, T(I18N_SWITCHING));
         } else {
             lv_label_set_text_fmt(s_info, "v%s", esp_app_get_description()->version);
         }

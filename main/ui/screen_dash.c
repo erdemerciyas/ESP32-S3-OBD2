@@ -5,6 +5,7 @@
 #include "vehicle_profile.h"
 #include "obd_dtc.h"
 #include "obd_link.h"
+#include "i18n.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -405,7 +406,9 @@ static void update_dtc_badge(const ui_theme_t *t)
         lv_obj_add_flag(s_dtc_lbl, LV_OBJ_FLAG_HIDDEN);
         return;
     }
-    lv_label_set_text_fmt(s_dtc_lbl, LV_SYMBOL_WARNING " %u ARIZA", n);
+    char badge[40];
+    TF(badge, sizeof(badge), I18N_DASH_DTC_BADGE, n);
+    lv_label_set_text_fmt(s_dtc_lbl, LV_SYMBOL_WARNING " %s", badge);
     lv_obj_set_style_text_color(s_dtc_lbl, mil ? t->crit : t->secondary, 0);
     lv_obj_clear_flag(s_dtc_lbl, LV_OBJ_FLAG_HIDDEN);
 }
@@ -536,9 +539,9 @@ void screen_dash_create(lv_obj_t *parent)
     lv_obj_add_flag(row, LV_OBJ_FLAG_FLOATING | LV_OBJ_FLAG_SCROLL_CHAIN_HOR);
     lv_obj_align(row, LV_ALIGN_BOTTOM_MID, 0, UI_FLOAT_BOTTOM_Y);
 
-    create_tile(row, 0, "Coolant", t);
-    create_tile(row, 1, "Oil", t);
-    create_tile(row, 2, "Battery", t);
+    create_tile(row, 0, T(I18N_DASH_COOLANT), t);
+    create_tile(row, 1, T(I18N_DASH_OIL), t);
+    create_tile(row, 2, T(I18N_DASH_BATTERY), t);
 
     for (int i = 0; i < UI_SHIFT_LIGHT_SEGS; i++) {
         s_prev_shift[i] = 0xFF;
@@ -552,7 +555,7 @@ static void update_status(bool connected, const vehicle_data_snapshot_t *snap)
         snprintf(buf, sizeof(buf), "%s  %.1f/s", snap->link.proto[0] ? snap->link.proto : "OBD",
                  snap->link.req_rate);
     } else {
-        snprintf(buf, sizeof(buf), "%s", connected ? "OBD" : "No adapter");
+        snprintf(buf, sizeof(buf), "%s", connected ? "OBD" : T(I18N_ADAPTER_NONE));
     }
     if (strcmp(buf, s_prev_status) != 0) {
         snprintf(s_prev_status, sizeof(s_prev_status), "%s", buf);

@@ -5,6 +5,7 @@
 #include "screen_nav_pages.h"
 #include "clock.h"
 #include "sdkconfig.h"
+#include "i18n.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -147,14 +148,14 @@ static void set_text_if(lv_obj_t *lbl, const char *txt)
 static const char *maneuver_text(nav_maneuver_t m)
 {
     switch (m) {
-    case NAV_MAN_STRAIGHT:     return "DÜZ DEVAM";
-    case NAV_MAN_LEFT:         return "SOLA DÖN";
-    case NAV_MAN_RIGHT:        return "SAĞA DÖN";
-    case NAV_MAN_SLIGHT_LEFT:  return "HAFİF SOLA";
-    case NAV_MAN_SLIGHT_RIGHT: return "HAFİF SAĞA";
-    case NAV_MAN_UTURN:        return "U DÖNÜŞÜ";
-    case NAV_MAN_ROUNDABOUT:   return "DÖNEL KAVŞAK";
-    case NAV_MAN_ARRIVAL:      return "VARIŞ";
+    case NAV_MAN_STRAIGHT:     return T(I18N_NAV_STRAIGHT);
+    case NAV_MAN_LEFT:         return T(I18N_NAV_LEFT);
+    case NAV_MAN_RIGHT:        return T(I18N_NAV_RIGHT);
+    case NAV_MAN_SLIGHT_LEFT:  return T(I18N_NAV_SLIGHT_LEFT);
+    case NAV_MAN_SLIGHT_RIGHT: return T(I18N_NAV_SLIGHT_RIGHT);
+    case NAV_MAN_UTURN:        return T(I18N_NAV_UTURN);
+    case NAV_MAN_ROUNDABOUT:   return T(I18N_NAV_ROUNDABOUT);
+    case NAV_MAN_ARRIVAL:      return T(I18N_NAV_ARRIVAL);
     default:                   return "";
     }
 }
@@ -362,10 +363,11 @@ static bool alert_update(bool connected, uint32_t now)
             }
             break;
         case NAV_ALERT_TRAFFIC:
-            snprintf(txt, sizeof(txt), "TRAFİK  %s", a->text[0] ? a->text : "yoğun");
+            snprintf(txt, sizeof(txt), "%s  %s", T(I18N_NAV_TRAFFIC),
+                      a->text[0] ? a->text : T(I18N_NAV_CONGESTED));
             break;
         case NAV_ALERT_HAZARD:
-            snprintf(txt, sizeof(txt), LV_SYMBOL_WARNING " %s%s", a->text[0] ? a->text : "DİKKAT", dist);
+            snprintf(txt, sizeof(txt), LV_SYMBOL_WARNING " %s%s", a->text[0] ? a->text : T(I18N_NAV_CAUTION), dist);
             break;
         default:
             snprintf(txt, sizeof(txt), "%s", a->text);
@@ -499,9 +501,9 @@ lv_obj_t *screen_nav_create(lv_obj_t *parent)
     lv_obj_set_style_text_color(s_road_lbl, t->text, 0);
     lv_obj_align(s_road_lbl, LV_ALIGN_CENTER, 0, NV_ROAD_Y);
 
-    s_eta_val = make_info_cell(s_guide, -NV_INFO_DX, "VARIŞ", t->ok, NULL);
-    s_rem_val = make_info_cell(s_guide, 0, "KALAN", t->secondary, NULL);
-    s_spd_val = make_info_cell(s_guide, NV_INFO_DX, "HIZ", t->primary, &s_spd_pill);
+    s_eta_val = make_info_cell(s_guide, -NV_INFO_DX, T(I18N_NAV_ARRIVAL), t->ok, NULL);
+    s_rem_val = make_info_cell(s_guide, 0, T(I18N_NAV_REMAIN), t->secondary, NULL);
+    s_spd_val = make_info_cell(s_guide, NV_INFO_DX, T(I18N_NAV_SPEED), t->primary, &s_spd_pill);
 
     /* Boşta grubu (bağlantı yok / rota yok / geçiş): büyük saat + tarih,
      * durum mesajı, telefondan gelen anlık hız ve yol */
@@ -585,7 +587,9 @@ lv_obj_t *screen_nav_create(lv_obj_t *parent)
     lv_obj_set_ext_click_area(home, 14);
     lv_obj_add_event_cb(home, home_click_cb, LV_EVENT_CLICKED, NULL);
     lv_obj_t *hl = lv_label_create(home);
-    lv_label_set_text_static(hl, LV_SYMBOL_HOME "  MENÜ");
+    static char home_buf[64];
+    snprintf(home_buf, sizeof(home_buf), "%s  %s", LV_SYMBOL_HOME, T(I18N_NAV_MENU_LABEL));
+    lv_label_set_text_static(hl, home_buf);
     lv_obj_set_style_text_font(hl, t->font_tr_sm, 0);
     lv_obj_set_style_text_color(hl, t->text, 0);
     lv_obj_center(hl);
@@ -735,14 +739,14 @@ void screen_nav_update(void)
             lv_obj_add_flag(s_guide, LV_OBJ_FLAG_HIDDEN);
             lv_obj_clear_flag(s_msg, LV_OBJ_FLAG_HIDDEN);
             if (view == VIEW_SWITCHING) {
-                lv_label_set_text_static(s_msg_title, "Geçiliyor...");
-                lv_label_set_text_static(s_msg_sub, "OBD bağlantısı kapatılıyor");
+                lv_label_set_text_static(s_msg_title, T(I18N_SWITCHING));
+                lv_label_set_text_static(s_msg_sub, T(I18N_NAV_SWITCHING_SUB));
             } else if (view == VIEW_NO_PHONE) {
-                lv_label_set_text_static(s_msg_title, "Telefon bağlı değil");
-                lv_label_set_text_static(s_msg_sub, "AURA Köprü uygulaması bekleniyor");
+                lv_label_set_text_static(s_msg_title, T(I18N_NAV_NO_PHONE));
+                lv_label_set_text_static(s_msg_sub, T(I18N_NAV_NO_PHONE_SUB));
             } else {
-                lv_label_set_text_static(s_msg_title, "Rota yok");
-                lv_label_set_text_static(s_msg_sub, "Telefonda navigasyonu başlatın");
+                lv_label_set_text_static(s_msg_title, T(I18N_NAV_NO_ROUTE));
+                lv_label_set_text_static(s_msg_sub, T(I18N_NAV_NO_ROUTE_SUB));
             }
         }
     }
@@ -750,28 +754,36 @@ void screen_nav_update(void)
     /* Durum satırı */
     const char *st;
     lv_color_t sc;
+    static char st_buf_scratch[96];
     if (view == VIEW_SWITCHING) {
         st = "";
         sc = t->text_dim;
     } else if (!s_snap.connected) {
-        st = LV_SYMBOL_BLUETOOTH " Bağlantı yok";
+        snprintf(st_buf_scratch, sizeof(st_buf_scratch), "%s %s", LV_SYMBOL_BLUETOOTH,
+                 T(I18N_NAV_NO_LINK));
+        st = st_buf_scratch;
         sc = t->text_dim;
     } else if (stale) {
-        st = LV_SYMBOL_WARNING " Veri eski";
+        snprintf(st_buf_scratch, sizeof(st_buf_scratch), "%s %s", LV_SYMBOL_WARNING,
+                 T(I18N_NAV_STALE));
+        st = st_buf_scratch;
         sc = t->warn;
     } else {
 #ifdef CONFIG_NAV_MOCK
-        st = LV_SYMBOL_BLUETOOTH " Telefon bağlı - DEMO";
+        snprintf(st_buf_scratch, sizeof(st_buf_scratch), "%s %s", LV_SYMBOL_BLUETOOTH,
+                 T(I18N_NAV_CONNECTED_DEMO));
 #else
-        st = LV_SYMBOL_BLUETOOTH " Telefon bağlı";
+        snprintf(st_buf_scratch, sizeof(st_buf_scratch), "%s %s", LV_SYMBOL_BLUETOOTH,
+                 T(I18N_NAV_CONNECTED));
 #endif
+        st = st_buf_scratch;
         sc = t->ok;
     }
     if (alert_update(view != VIEW_SWITCHING && s_snap.connected, now)) {
         st = "";
     }
     /* Rehberlikte saat durum satırında (boşta zaten büyük saat var) */
-    char st_buf[64];
+    char st_buf[128];
     struct tm tm;
     if (st[0] && view == VIEW_GUIDE && clock_now(&tm)) {
         snprintf(st_buf, sizeof(st_buf), "%02d:%02d  \xE2\x80\xA2  %s", tm.tm_hour, tm.tm_min, st);

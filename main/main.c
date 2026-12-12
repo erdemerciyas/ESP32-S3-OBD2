@@ -15,6 +15,7 @@
 #include "roll_feed.h"
 #include "roll_cfg.h"
 #include "clock.h"
+#include "i18n.h"
 
 static const char *TAG = "main";
 
@@ -29,6 +30,7 @@ void app_main(void)
 
     ESP_LOGI(TAG, "AURA v%s (OBD2 + NAV + ROLL) starting", esp_app_get_description()->version);
 
+    i18n_init();
     vehicle_data_init();
     vehicle_profile_init();
 

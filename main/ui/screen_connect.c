@@ -2,6 +2,7 @@
 #include "theme.h"
 #include "vehicle_data.h"
 #include "obd_link.h"
+#include "i18n.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -33,7 +34,7 @@
 #define CN_STATUS_Y     112
 #define CN_DEVICE_Y     138
 
-static const char *const s_stage_name[CN_STAGES] = { "SCAN", "LINK", "ELM", "PIDS" };
+static const enum i18n_key s_stage_name[CN_STAGES] = { I18N_STAGE_SCAN, I18N_STAGE_LINK, I18N_STAGE_ELM, I18N_STAGE_PIDS };
 
 static lv_obj_t *s_seg[CN_STAGES];
 static lv_obj_t *s_seg_lbl[CN_STAGES];
@@ -93,10 +94,10 @@ void screen_connect_create(lv_obj_t *parent)
         lv_obj_set_style_arc_rounded(s_seg[i], false, LV_PART_INDICATOR);
 
         s_seg_lbl[i] = lv_label_create(root);
-        lv_label_set_text_static(s_seg_lbl[i], s_stage_name[i]);
+        lv_label_set_text_static(s_seg_lbl[i], T(s_stage_name[i]));
         lv_obj_set_size(s_seg_lbl[i], CN_LBL_W, CN_LBL_H);
         lv_obj_set_style_text_align(s_seg_lbl[i], LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_font(s_seg_lbl[i], &lv_font_montserrat_14, 0);
+        lv_obj_set_style_text_font(s_seg_lbl[i], &lv_font_zh_14, 0);
         lv_obj_set_style_text_letter_space(s_seg_lbl[i], 1, 0);
         lv_obj_set_style_text_color(s_seg_lbl[i], t->text_dim, 0);
         theme_place_in_ring(s_seg_lbl[i], CN_LBL_W, CN_LBL_H, UI_RING_ROT + a0 + seg / 2.0f,
@@ -137,7 +138,7 @@ void screen_connect_create(lv_obj_t *parent)
 
     s_core_cap = lv_label_create(s_core);
     lv_label_set_text_static(s_core_cap, "");
-    lv_obj_set_style_text_font(s_core_cap, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_font(s_core_cap, &lv_font_zh_14, 0);
     lv_obj_set_style_text_letter_space(s_core_cap, 1, 0);
     lv_obj_align(s_core_cap, LV_ALIGN_CENTER, 0, 22);
 
@@ -174,14 +175,14 @@ static void apply_state(obd_state_t st)
     }
 
     switch (st) {
-    case OBD_STATE_READY: core_c = t->ok;      cap = "CONNECTED";   break;
-    case OBD_STATE_ERROR: core_c = t->crit;    cap = "TAP TO RETRY"; break;
+    case OBD_STATE_READY: core_c = t->ok;      cap = T(I18N_CONNECTED);   break;
+    case OBD_STATE_ERROR: core_c = t->crit;    cap = T(I18N_TAP_RETRY); break;
     case OBD_STATE_SCANNING:
     case OBD_STATE_CONNECTING:
     case OBD_STATE_ELM_INIT:
     case OBD_STATE_PID_DISCOVERY:
-                          core_c = t->primary; cap = "LINKING";     break;
-    default:              core_c = t->text_dim; cap = "TAP TO SCAN"; break;
+                          core_c = t->primary; cap = T(I18N_LINKING);     break;
+    default:              core_c = t->text_dim; cap = T(I18N_TAP_SCAN); break;
     }
     lv_obj_set_style_border_color(s_core, core_c, 0);
     lv_obj_set_style_text_color(s_core_icon, core_c, 0);
@@ -228,8 +229,8 @@ void screen_connect_update(const vehicle_data_snapshot_t *snap)
     }
 
     const char *device_text = snap->adapter_name[0] ? snap->adapter_name
-                            : obd_link_get_type() == OBD_LINK_WIFI ? "WiFi adapter"
-                                                                   : "BLE adapter";
+                            : obd_link_get_type() == OBD_LINK_WIFI ? T(I18N_ADAPTER_WIFI)
+                                                                   : T(I18N_ADAPTER_BLE);
     if (strcmp(device_text, s_prev_device) != 0) {
         strncpy(s_prev_device, device_text, sizeof(s_prev_device) - 1);
         s_prev_device[sizeof(s_prev_device) - 1] = '\0';
