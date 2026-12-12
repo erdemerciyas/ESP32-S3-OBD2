@@ -783,7 +783,7 @@ void screen_nav_update(void)
         st = "";
     }
     /* Rehberlikte saat durum satırında (boşta zaten büyük saat var) */
-    char st_buf[64];
+    char st_buf[128];
     struct tm tm;
     if (st[0] && view == VIEW_GUIDE && clock_now(&tm)) {
         snprintf(st_buf, sizeof(st_buf), "%02d:%02d  \xE2\x80\xA2  %s", tm.tm_hour, tm.tm_min, st);
